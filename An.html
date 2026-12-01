@@ -1,0 +1,62 @@
+-- GR Members: Supabase SQL Editor-ൽ ഇത് മുഴുവൻ paste ചെയ്ത് Run ചെയ്യുക.
+-- അഡ്മിൻ പാസ്‌വേർഡ് സെർവറിൽ മാത്രമാണ് (താഴെ രണ്ടിടത്ത്). മാറ്റണമെങ്കിൽ രണ്ടിടത്തും മാറ്റുക.
+
+create table if not exists public.gr_players (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 3 and 120),
+  mobile text not null unique check (mobile ~ '^[6-9][0-9]{9}$'),
+  place text not null check (char_length(place) between 2 and 120),
+  cls text not null check (char_length(cls) between 1 and 120),
+  email text not null check (email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]{2,}$'),
+  qs int[] not null check (array_length(qs,1) = 10),
+  score int not null default 0 check (score between 0 and 10),
+  points int not null default 0,
+  done boolean not null default false,
+  "at" timestamptz not null default now()
+);
+
+-- ടേബിൾ നേരിട്ട് ആർക്കും വായിക്കാനോ മാറ്റാനോ പറ്റില്ല; താഴെയുള്ള ഫംഗ്ഷനുകൾ വഴി മാത്രം
+alter table public.gr_players enable row level security;
+revoke all on public.gr_players from anon, authenticated;
+
+create or replace function public.gr_register(p_name text, p_mobile text, p_place text, p_cls text, p_email text, p_qs int[])
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.gr_players;
+begin
+  select * into r from public.gr_players where mobile = p_mobile;
+  if not found then
+    insert into public.gr_players(name, mobile, place, cls, email, qs)
+    values (trim(p_name), p_mobile, trim(p_place), trim(p_cls), trim(p_email), p_qs)
+    returning * into r;
+  end if;
+  return jsonb_build_object('name', r.name, 'mobile', r.mobile, 'qs', r.qs, 'score', r.score, 'points', r.points, 'done', r.done);
+end $$;
+
+create or replace function public.gr_finish(p_mobile text, p_score int)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.gr_players; s int := least(greatest(p_score, 0), 10);
+begin
+  update public.gr_players set score = s, points = s * 10, done = true
+  where mobile = p_mobile and not done returning * into r;
+  if not found then select * into r from public.gr_players where mobile = p_mobile; end if;
+  return jsonb_build_object('score', r.score, 'points', r.points, 'done', r.done);
+end $$;
+
+create or replace function public.gr_admin_list(p_pw text)
+returns setof public.gr_players language plpgsql security definer set search_path = public as $$
+begin
+  if p_pw is distinct from '919746482723' then raise exception 'unauthorized'; end if;
+  return query select * from public.gr_players order by points desc, "at";
+end $$;
+
+create or replace function public.gr_admin_delete(p_pw text, p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_pw is distinct from '919746482723' then raise exception 'unauthorized'; end if;
+  delete from public.gr_players where id = p_id;
+end $$;
+
+grant execute on function public.gr_register(text,text,text,text,text,int[]) to anon;
+grant execute on function public.gr_finish(text,int) to anon;
+grant execute on function public.gr_admin_list(text) to anon;
+grant execute on function public.gr_admin_delete(text,uuid) to anon;
