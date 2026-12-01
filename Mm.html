@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GR Members Registration</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7ff;--card:#fff;--ink:#0f1f3d;--mut:#5b6b8a;--pri:#1d4ed8;--onpri:#fff;--line:#d3e0fa;--ok:#15803d;--bad:#b91c1c;--okbg:#e5f6ea;--badbg:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#121c33;--ink:#e8eefc;--mut:#9fb0d0;--pri:#6b97ff;--onpri:#0b1220;--line:#243556;--ok:#4ade80;--bad:#f87171;--okbg:#10301f;--badbg:#3a1616}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#121c33;--ink:#e8eefc;--mut:#9fb0d0;--pri:#6b97ff;--onpri:#0b1220;--line:#243556;--ok:#4ade80;--bad:#f87171;--okbg:#10301f;--badbg:#3a1616}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Malayalam",system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;font-weight:700;font-size:19px;letter-spacing:.5px}
+.brand{flex:1;line-height:1.2}.brand b{display:block;font-size:17px}.brand span{font-size:13px;color:var(--mut)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+h1,h2{margin:0 0 6px;line-height:1.35}h1{font-size:23px}h2{font-size:19px}
+.mut{color:var(--mut);font-size:14px}
+label{display:block;margin:14px 0 4px;font-weight:600;font-size:14px}
+input,select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;transition:background .15s,transform .1s}
+button:active{transform:scale(.98)}
+.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:600}
+.full{width:100%;margin-top:20px;padding:13px}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1px}
+.opt{display:block;width:100%;text-align:left;margin-top:10px;padding:13px 15px}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:8px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.score{font-size:56px;font-weight:700;color:var(--pri);line-height:1.2;margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.row>*{flex:0 0 auto}.row input,.row select{flex:1 1 160px;width:auto}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600}
+@media print{header,.noprint{display:none!important}body{background:#fff;color:#000}.tw{border:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">GR</div>
+  <div class="brand"><b>GR Members Registration</b><span>രജിസ്ട്രേഷനും ക്വിസും</span></div>
+  <button id="loginBtn" class="noprint">ലോഗിൻ</button>
+</header>
+<main id="main"></main>
+<script>
+const HASH="55e77bd29adb3538ae86b9a05e52c7494ba211131ed8e33172b39a46f5be5f27";
+// ഉത്തരം ശരിയായത് ആദ്യം; ഓപ്ഷനുകൾ കാണിക്കുമ്പോൾ ക്രമം മാറ്റും
+const Q=[
+["ഖുർആനിൽ ആകെ എത്ര അധ്യായങ്ങൾ (സൂറത്തുകൾ) ഉണ്ട്?","114","110","120","99"],
+["ആദ്യമായി അവതരിച്ച വചനങ്ങൾ ഏത് അധ്യായത്തിലാണ്?","സൂറത്തുൽ അലഖ്","സൂറത്തുൽ ഫാത്തിഹ","സൂറത്തുൽ ബഖറ","സൂറത്തുൽ മുദ്ദഥ്ഥിർ"],
+["ഖുർആനിലെ ഏറ്റവും വലിയ അധ്യായം ഏതാണ്?","സൂറത്തുൽ ബഖറ","ആലു ഇംറാൻ","സൂറത്തുന്നിസാഅ്","സൂറത്തുൽ കഹ്ഫ്"],
+["ഖുർആനിലെ ഏറ്റവും ചെറിയ അധ്യായം ഏതാണ്?","സൂറത്തുൽ കൗഥർ","സൂറത്തുൽ ഇഖ്ലാസ്","സൂറത്തുൽ അസ്ർ","സൂറത്തുന്നാസ്"],
+["ഖുർആനിൽ പേരെടുത്ത് പറയപ്പെട്ട ഏക വനിത ആരാണ്?","മർയം (അ)","ആസിയ (റ)","ഹാജർ (റ)","ഖദീജ (റ)"],
+["ഖുർആനിൽ ഏറ്റവും കൂടുതൽ തവണ പേര് പരാമർശിക്കപ്പെട്ട പ്രവാചകൻ ആരാണ്?","മൂസാ നബി (അ)","ഇബ്റാഹീം നബി (അ)","ഈസാ നബി (അ)","നൂഹ് നബി (അ)"],
+["ആയത്തുൽ കുർസി ഏത് അധ്യായത്തിലാണ്?","സൂറത്തുൽ ബഖറ","ആലു ഇംറാൻ","സൂറത്ത് യാസീൻ","സൂറത്തുൽ കഹ്ഫ്"],
+["'സബ്ഉൽ മസാനി' എന്ന് അറിയപ്പെടുന്ന അധ്യായം ഏതാണ്?","അൽ-ഫാത്തിഹ","അൽ-ബഖറ","യാസീൻ","അൽ-ഇഖ്ലാസ്"],
+["നൂഹ് നബി (അ) തന്റെ ജനതയ്ക്കിടയിൽ എത്ര വർഷം പ്രബോധനം നടത്തി?","950 വർഷം","500 വർഷം","1000 വർഷം","120 വർഷം"],
+["തുടക്കത്തിൽ 'ബിസ്മില്ലാഹി…' ഇല്ലാത്ത അധ്യായം ഏതാണ്?","സൂറത്തുത്തൗബ","സൂറത്തുൽ അൻഫാൽ","സൂറത്ത് ഹൂദ്","സൂറത്ത് യൂനുസ്"],
+["'ബിസ്മില്ലാഹി…' രണ്ടു തവണ വരുന്ന അധ്യായം ഏതാണ്?","സൂറത്തുന്നംല്","സൂറത്ത് ഹൂദ്","സൂറത്തുൽ കഹ്ഫ്","സൂറത്തുൽ ഫാത്തിഹ"],
+["ഖുർആനിന്റെ മൂന്നിലൊന്നിന് തുല്യമായി വിശേഷിപ്പിച്ച അധ്യായം ഏതാണ്?","സൂറത്തുൽ ഇഖ്ലാസ്","സൂറത്തുൽ ഫാത്തിഹ","സൂറത്ത് യാസീൻ","സൂറത്തുൽ കൗഥർ"],
+["ഗുഹയിൽ അഭയം തേടിയ യുവാക്കളുടെ ചരിത്രം പറയുന്ന അധ്യായം ഏതാണ്?","സൂറത്തുൽ കഹ്ഫ്","സൂറത്ത് മർയം","സൂറത്ത് യൂസുഫ്","സൂറത്തുൽ ഇസ്റാഅ്"],
+["റമദാൻ മാസത്തെക്കുറിച്ച് പരാമർശിക്കുന്ന അധ്യായം ഏതാണ്?","സൂറത്തുൽ ബഖറ","സൂറത്തുൽ മാഇദ","സൂറത്തുന്നൂർ","സൂറത്തുൽ ഹദീദ്"],
+["കേരളത്തിലെ സുന്നി മുസ്‌ലിംകൾ പൊതുവെ പിന്തുടരുന്ന മദ്ഹബ് ഏതാണ്?","ശാഫിഈ മദ്ഹബ്","ഹനഫീ മദ്ഹബ്","മാലികീ മദ്ഹബ്","ഹമ്പലീ മദ്ഹബ്"],
+["നാല് മദ്ഹബുകളുടെ ഇമാമുകളിൽ ഉൾപ്പെടാത്തത് ആര്?","ഇമാം ബുഖാരി (റ)","ഇമാം അബൂഹനീഫ (റ)","ഇമാം മാലിക് (റ)","ഇമാം അഹ്മദ് ബിൻ ഹമ്പൽ (റ)"],
+["സുന്നി വിശ്വാസശാസ്ത്രത്തിലെ (അഖീദ) രണ്ട് പ്രമുഖ ഇമാമുകൾ ആരൊക്കെ?","അശ്അരി, മാത്തുരീദി","ശാഫിഈ, മാലിക്","ബുഖാരി, മുസ്‌ലിം","അബൂഹനീഫ, അഹ്മദ്"],
+["'പൊന്നാനി വലിയ മഖ്ദൂം' എന്നറിയപ്പെടുന്നത് ആരാണ്?","ശൈഖ് സൈനുദ്ദീൻ മഖ്ദൂം (റ)","മമ്പുറം തങ്ങൾ (റ)","ഉമർ ഖാളി (റ)","ശൈഖ് ജീലാനി (റ)"],
+["തുടക്കമില്ല, ഒടുക്കമില്ല, എന്നാൽ എല്ലാ കാലത്തും നിലനിൽക്കുന്ന ഒന്ന്?","സമയം","ആകാശം","കടൽ","ഭൂമി"],
+["വെളിച്ചത്തിൽ കൂടെ വരും, ഇരുട്ടിൽ മാഞ്ഞുപോകും. എന്താണത്?","നിഴൽ","കാറ്റ്","ശബ്ദം","ചൂട്"],
+["തലയുണ്ട്, തലച്ചോറില്ല; വാലുണ്ട്, ശരീരമില്ല. എന്താണത്?","നാണയം","സൂചി","മീൻ","ആണി"],
+["രാത്രിയിൽ മാത്രം പ്രത്യക്ഷപ്പെടുന്ന വിളക്കുകൾ, പകൽ കാണാനില്ല. എന്താണത്?","നക്ഷത്രങ്ങൾ","മിന്നാമിനുങ്ങ്","മേഘം","മഴവില്ല്"],
+["മുറി മുഴുവൻ നിറയും, പക്ഷേ തൂക്കമില്ല. എന്താണത്?","വെളിച്ചം","വെള്ളം","മണൽ","കല്ല്"]
+];
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const main=$("#main");
+let db=null,uid=null,me=null,admin=false,unsub=null;
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const wait=(p,ms=10000)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),ms))]);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const show=(...n)=>main.replaceChildren(...n);
+const notice=(t)=>{const c=el("div","card");c.append(el("h2","","അറിയിപ്പ്"),el("p","mut",t));show(c)};
+
+async function init(){
+  show(el("p","mut","ലോഡ് ചെയ്യുന്നു…"));
+  try{db=await claude.use("db");const u=await claude.use("user");uid=u?await u.id():null}catch(e){}
+  if(!db||!uid){notice("ഈ പേജിൽ രജിസ്റ്റർ ചെയ്യാനും ഡാറ്റ സൂക്ഷിക്കാനും claude.ai-ൽ സൈൻ ഇൻ ചെയ്ത്, ഉടമ നൽകിയ കോൺട്രിബ്യൂട്ടർ അനുമതിയോടെ ലിങ്ക് തുറക്കണം.");return}
+  try{const s=await wait(db.doc("players/"+uid).get());me=s.exists?s.data():null}catch(e){notice("ഡാറ്റാബേസുമായി ബന്ധപ്പെടാൻ കഴിഞ്ഞില്ല. കുറച്ചു കഴിഞ്ഞ് വീണ്ടും തുറക്കുക.");return}
+  route();
+}
+function route(){if(admin)return adminView();if(!me)return regView();if(me.done)return resultView();quizView()}
+
+function regView(){
+  const c=el("form","card");c.noValidate=true;
+  c.append(el("h1","","രജിസ്ട്രേഷൻ"),el("p","mut","വിവരങ്ങൾ നൽകി 10 ചോദ്യങ്ങളുടെ ക്വിസ് ആരംഭിക്കാം. ഒരാൾക്ക് ഒരു തവണ മാത്രം."));
+  const f={};
+  [["name","പൂർണ്ണ നാമം","text"],["mobile","മൊബൈൽ നമ്പർ","tel"],["place","സ്ഥലം","text"],["cls","ക്ലാസ്","text"],["email","ഇമെയിൽ","email"]].forEach(([k,l,t])=>{
+    const i=el("input");i.type=t;i.id=k;i.autocomplete="off";f[k]=i;const lb=el("label","",l);lb.htmlFor=k;c.append(lb,i)});
+  f.mobile.inputMode="numeric";
+  const err=el("div","err"),b=el("button","pri full","രജിസ്റ്റർ ചെയ്ത് ക്വിസ് തുടങ്ങുക");b.type="submit";
+  c.append(err,b);
+  c.onsubmit=async e=>{
+    e.preventDefault();
+    let m=f.mobile.value.replace(/\D/g,"");if(m.length===12&&m.startsWith("91"))m=m.slice(2);
+    const v={name:f.name.value.trim(),place:f.place.value.trim(),cls:f.cls.value.trim(),email:f.email.value.trim()};
+    if(v.name.length<3)return err.textContent="പൂർണ്ണ നാമം നൽകുക (കുറഞ്ഞത് 3 അക്ഷരം).";
+    if(!/^[6-9]\d{9}$/.test(m))return err.textContent="സാധുവായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.";
+    if(v.place.length<2)return err.textContent="സ്ഥലം നൽകുക.";
+    if(!v.cls)return err.textContent="ക്ലാസ് നൽകുക.";
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email))return err.textContent="സാധുവായ ഇമെയിൽ നൽകുക.";
+    if(Object.values(v).some(x=>x.length>120))return err.textContent="വിവരങ്ങൾ വളരെ നീളമുള്ളതാണ്.";
+    b.disabled=true;err.textContent="";
+    const qs=shuffle(Q.map((_,i)=>i)).slice(0,10);
+    const doc={...v,mobile:m,qs,score:0,points:0,done:false,at:new Date().toISOString()};
+    try{await db.doc("players/"+uid).set(doc);me=doc;quizView()}
+    catch(x){b.disabled=false;err.textContent="രജിസ്ട്രേഷൻ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. കോൺട്രിബ്യൂട്ടർ അനുമതിയും നെറ്റ്‌വർക്കും പരിശോധിക്കുക."}
+  };
+  show(c);
+}
+
+function quizView(){
+  let i=0,sc=0;const box=el("div","card");show(box);
+  const step=()=>{
+    box.replaceChildren();
+    const q=Q[me.qs[i]],bar=el("div","bar"),fill=el("i");fill.style.width=(i*10)+"%";bar.append(fill);
+    box.append(el("div","mut","ചോദ്യം "+(i+1)+" / 10"),bar,el("h2","",q[0]));
+    const bs=shuffle(q.slice(1).map((t,k)=>[t,k===0]));
+    const btns=bs.map(([t,ok])=>{const b=el("button","opt",t);b.dataset.ok=ok?"1":"";box.append(b);return b});
+    btns.forEach(b=>b.onclick=()=>{
+      btns.forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add("ok")});
+      if(b.dataset.ok)sc++;else b.classList.add("bad");
+      setTimeout(()=>{i++;i<10?step():finish()},1000);
+    });
+  };
+  const finish=async()=>{
+    box.replaceChildren(el("p","mut","സ്കോർ സേവ് ചെയ്യുന്നു…"));
+    const res={score:sc,points:sc*10,done:true};
+    try{await db.doc("players/"+uid).update(res)}catch(e){}
+    me={...me,...res};resultView();
+  };
+  step();
+}
+
+function resultView(){
+  const c=el("div","card");
+  c.append(el("h1","","നന്ദി, "+me.name),el("p","mut","നിങ്ങളുടെ ക്വിസ് പൂർത്തിയായി."),
+    el("div","score",me.score+" / 10"),el("h2","",me.points+" പോയിന്റ്"),
+    el("p","mut","ഒരാൾക്ക് ഒരു തവണ മാത്രമേ ക്വിസിൽ പങ്കെടുക്കാൻ കഴിയൂ. ഇനി ഈ സ്കോർ മാത്രം കാണാം."));
+  show(c);
+}
+
+$("#loginBtn").onclick=()=>{
+  if(admin){admin=false;unsub&&unsub();unsub=null;$("#loginBtn").textContent="ലോഗിൻ";return init()}
+  const c=el("form","card");c.append(el("h2","","അഡ്മിൻ ലോഗിൻ"),el("p","mut","പാസ്‌വേർഡ് നൽകിയാൽ രജിസ്റ്റർ ചെയ്തവരുടെ പട്ടിക കാണാം."));
+  const i=el("input");i.type="password";i.placeholder="പാസ്‌വേർഡ്";i.autocomplete="off";
+  const err=el("div","err"),b=el("button","pri full","ലോഗിൻ");b.type="submit";
+  c.append(i,err,b);
+  c.onsubmit=async e=>{e.preventDefault();
+    if(await sha(i.value.trim())!==HASH)return err.textContent="പാസ്‌വേർഡ് തെറ്റാണ്.";
+    if(!db)return err.textContent="ഡാറ്റാബേസ് ലഭ്യമല്ല. claude.ai-ൽ സൈൻ ഇൻ ചെയ്ത് തുറക്കുക.";
+    admin=true;$("#loginBtn").textContent="പുറത്തുകടക്കുക";adminView()};
+  show(c);i.focus();
+};
+
+function adminView(){
+  let rows=[],q="",cf="";
+  const w=el("div"),head=el("div","row noprint"),total=el("h2"),tools=el("div","row noprint"),tw=el("div","tw"),msg=el("div","err");
+  const s=el("input");s.type="search";s.placeholder="പേര് / മൊബൈൽ തിരയുക";
+  const sel=el("select");sel.onchange=()=>{cf=sel.value;draw()};
+  s.oninput=()=>{q=s.value.trim().toLowerCase();draw()};
+  const bc=el("button","","CSV ഡൗൺലോഡ്"),bp=el("button","","പ്രിന്റ്");
+  bp.onclick=()=>{try{window.print()}catch(e){msg.textContent="ഈ ബ്രൗസറിൽ പ്രിന്റ് ലഭ്യമല്ല."}};
+  const view=()=>rows.filter(r=>(!cf||r.cls===cf)&&(!q||String(r.name).toLowerCase().includes(q)||String(r.mobile).includes(q)));
+  const cell=v=>{let t=String(v??"");if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  bc.onclick=async()=>{
+    const H=["Name","Mobile","Place","Class","Email","Marks","Points","Date"];
+    const csv="\uFEFF"+[H,...view().map(r=>[r.name,r.mobile,r.place,r.cls,r.email,r.done?r.score:"",r.done?r.points:"",r.at])].map(a=>a.map(cell).join(",")).join("\n");
+    try{const d=await claude.use("downloads");if(!d)throw 0;await d.save({filename:"gr-members.csv",data:csv});msg.textContent=""}
+    catch(e){msg.textContent="ഫയൽ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല."}
+  };
+  head.append(total);tools.append(s,sel,bc,bp);w.append(head,tools,msg,tw);show(w);
+  function draw(){
+    total.textContent="ആകെ രജിസ്റ്റർ ചെയ്തവർ: "+rows.length;
+    const cl=[...new Set(rows.map(r=>r.cls).filter(Boolean))].sort();
+    sel.replaceChildren(new Option("എല്ലാ ക്ലാസും",""),...cl.map(c=>new Option(c,c)));sel.value=cl.includes(cf)?cf:"";cf=sel.value;
+    const t=el("table"),hr=el("tr");
+    ["പേര്","മൊബൈൽ","സ്ഥലം","ക്ലാസ്","ഇമെയിൽ","മാർക്ക്","പോയിന്റ്","തീയതി",""].forEach(h=>hr.append(el("th","",h)));
+    t.append(hr);
+    view().forEach(r=>{
+      const tr=el("tr");
+      [r.name,r.mobile,r.place,r.cls,r.email,r.done?r.score+"/10":"പൂർത്തിയായില്ല",r.done?r.points:"—",r.at?new Date(r.at).toLocaleDateString("en-GB"):""].forEach(v=>tr.append(el("td","",v)));
+      const td=el("td","noprint"),d=el("button","","ഇല്ലാതാക്കുക");
+      d.onclick=async()=>{
+        if(!d.dataset.c){d.dataset.c=1;d.textContent="ഉറപ്പാണോ? വീണ്ടും അമർത്തുക";return}
+        try{await db.doc("players/"+r.id).delete();msg.textContent=""}catch(e){msg.textContent="ഇല്ലാതാക്കാൻ ഉടമയ്ക്കോ എഡിറ്റർക്കോ മാത്രമേ കഴിയൂ."}
+      };
+      td.append(d);tr.append(td);t.append(tr);
+    });
+    tw.replaceChildren(t);
+    if(!view().length)tw.append(el("p","mut",rows.length?"ഫിൽട്ടറിൽ ഫലമില്ല.":"ഇതുവരെ ആരും രജിസ്റ്റർ ചെയ്തിട്ടില്ല."));
+  }
+  unsub&&unsub();
+  unsub=db.collection("players").onSnapshot(sn=>{
+    rows=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.points||0)-(a.points||0)||String(a.at).localeCompare(String(b.at)));draw()
+  },e=>{msg.textContent="പട്ടിക ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല."});
+  draw();
+}
+init();
+</script>
+</body>
+</html>
